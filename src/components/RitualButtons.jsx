@@ -26,14 +26,6 @@ export default function RitualButtons({ onRitualDone }) {
     chainId: 8453,
   });
 
-  // Live gas price, so the "saldo kurang" hint reflects the real cost:
-  // fee + RITUAL_GAS at 2x current gas price. (The old check used a fixed
-  // 0.0005 ETH buffer — ~600x the real Base cost — so it warned even when
-  // a ritual only needed ~0.0000013 ETH total.)
-  const { data: gasPrice } = useGasPrice({ chainId: 8453 });
-  const gasReserve = gasPrice ? RITUAL_GAS * gasPrice * 2n : 5000000000000n;
-  const minBalance = ritualFee + gasReserve;
-
   const { data: fee } = useReadContract({
     address: CONTRACT,
     abi: ABI,
@@ -52,6 +44,16 @@ export default function RitualButtons({ onRitualDone }) {
   });
 
   const ritualFee = fee ?? DEFAULT_FEE_WEI;
+
+  // Live gas price, so the low-balance hint reflects the real cost:
+  // fee + RITUAL_GAS at 2x current gas price. (The old check used a fixed
+  // 0.0005 ETH buffer — ~600x the real Base cost — so it warned even when
+  // a ritual only needed ~0.0000013 ETH total.) NOTE: this must stay AFTER
+  // ritualFee is defined — referencing it earlier crashes the whole page
+  // (temporal dead zone). That exact mistake blanked the site 7 Dec 2026.
+  const { data: gasPrice } = useGasPrice({ chainId: 8453 });
+  const gasReserve = gasPrice ? RITUAL_GAS * gasPrice * 2n : 5000000000000n;
+  const minBalance = ritualFee + gasReserve;
 
   useEffect(() => {
     if (address) autoReset(address);
