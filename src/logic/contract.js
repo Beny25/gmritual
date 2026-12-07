@@ -1,18 +1,17 @@
 // === GM Ritual — contract wiring (Base mainnet, chain 8453) ===
 
-// OG ritual (v1, GMbanditV2, deployed 2025). Still live as "Ritual #1 —
-// Bandit Squad" but DORMANT: its .transfer() payout reverts now that the
-// collector is an EIP-7702-delegated account. The fixed redeploy replaces
-// it as the flagship once stage 3 lands.
-export const CONTRACT = "0x725Ccb4ddCB715f468b301395Dfd1b1efDb5308A";
-export const OG_CONTRACT = CONTRACT;
+// Flagship ritual (v2, fixed .call() payout — deployed 7 Dec 2026 on Base
+// mainnet, owner + collector = main wallet 0x4ae7…6542). Replaces the OG
+// contract below as the live flagship; the fix was proven live on Sepolia
+// AND mainnet (fee 0.00000033 ETH arrives in full at the EIP-7702-delegated
+// collector, where the old .transfer() code reverted).
+export const CONTRACT = "0x9749FBE76a175957Ae9101299d72bFAE4656aaE9";
+export const OG_CONTRACT = "0x725Ccb4ddCB715f468b301395Dfd1b1efDb5308A";
 
-// Fixed implementation + factory — UNDEPLOYED placeholders.
-// Stage 3 fills these in after the Base Sepolia dry run + mainnet deploy
-// (contracts/Deploy.s.sol). Until then the Create/Browse pages show an
-// honest "not deployed yet" state instead of pointing at a dead address.
-export const IMPLEMENTATION_ADDRESS = null; // GMRitual implementation
-export const FACTORY_ADDRESS = null; // GMRitualFactory
+// Fixed implementation + factory — DEPLOYED on Base mainnet 7 Dec 2026.
+// Sepolia dry run used the same addresses (same deployer + nonce sequence).
+export const IMPLEMENTATION_ADDRESS = "0xAe8a8D12f0304e48aDBf703678D2D36467eC14b3"; // GMRitual implementation
+export const FACTORY_ADDRESS = "0xe9F11287E72584fEb9Ff6fFD399c4Cb7472d606D"; // GMRitualFactory
 
 export const DEFAULT_FEE_WEI = 330000000000n; // 0.00000033 ETH
 export const MAIN_WALLET = "0x4ae70118dd2cb814404daaa064dab470b7f76542";
