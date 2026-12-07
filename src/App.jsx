@@ -31,8 +31,8 @@ export default function App() {
     <>
       <div className="wrap">
         <img
-          src="/gmbandit.jpg"
-          alt="GMbandit Banner"
+          src="/tavern-banner.jpg"
+          alt="GM Ritual tavern banner — two white dice with Base-blue faces, lantern and gold coins"
           className="hero-banner"
         />
 
