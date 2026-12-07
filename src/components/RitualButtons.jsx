@@ -1,4 +1,4 @@
-import { useAccount, useReadContract, useWriteContract, useSwitchChain, useBalance } from "wagmi";
+import { useAccount, useReadContract, useWriteContract, useSwitchChain, useBalance, useGasPrice } from "wagmi";
 import { CONTRACT, ABI, DEFAULT_FEE_WEI } from "../logic/contract";
 import { isCooldown, mark, autoReset, shortAddress } from "../logic/ritual";
 import CooldownTimer from "./CooldownTimer";
@@ -11,6 +11,9 @@ import { formatEther } from "viem";
 // skips the Base simulation that used to fail with "Unknown Signature".
 const RITUAL_GAS = 120000n;
 
+// Tavern humor for a nearly-empty wallet (English, per Beny 7 Dec 2026).
+const LOW_BALANCE_MSG = "Wallet's running on fumes — top up a crumb of ETH 🍺";
+
 export default function RitualButtons({ onRitualDone }) {
   const { address, isConnected, chainId } = useAccount();
   const { switchChainAsync } = useSwitchChain();
@@ -22,6 +25,14 @@ export default function RitualButtons({ onRitualDone }) {
     address,
     chainId: 8453,
   });
+
+  // Live gas price, so the "saldo kurang" hint reflects the real cost:
+  // fee + RITUAL_GAS at 2x current gas price. (The old check used a fixed
+  // 0.0005 ETH buffer — ~600x the real Base cost — so it warned even when
+  // a ritual only needed ~0.0000013 ETH total.)
+  const { data: gasPrice } = useGasPrice({ chainId: 8453 });
+  const gasReserve = gasPrice ? RITUAL_GAS * gasPrice * 2n : 5000000000000n;
+  const minBalance = ritualFee + gasReserve;
 
   const { data: fee } = useReadContract({
     address: CONTRACT,
@@ -79,7 +90,7 @@ export default function RitualButtons({ onRitualDone }) {
       const message = err?.shortMessage || err?.message || "";
       console.log("Ritual failed:", message);
       if (message.toLowerCase().includes("insufficient")) {
-        setError("Saldo kurang buat gas — top up dikit");
+        setError(LOW_BALANCE_MSG);
       } else if (!message.toLowerCase().includes("rejected") && !message.toLowerCase().includes("denied")) {
         setError("Ritual gagal — coba lagi");
       }
@@ -151,10 +162,10 @@ export default function RitualButtons({ onRitualDone }) {
         Fee: {feeEth} ETH + gas • Saldo: {balEth} ETH
         <br />
         Collector: {collector ? shortAddress(collector) : "…"}
-        {balance && balance.value < ritualFee + 500000000000000n && (
+        {balance && balance.value < minBalance && (
           <>
             <br />
-            <span style={{ color: "#ff6b6b" }}>⚠️ Saldo kurang buat gas — top up dikit</span>
+            <span style={{ color: "#ff6b6b" }}>⚠️ {LOW_BALANCE_MSG}</span>
           </>
         )}
       </div>
