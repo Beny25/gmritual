@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { fetchRecentRituals, shortAddress, timeAgo } from "../logic/ritual";
 
-// Recent-rituals feed: real RitualPerformed events from the OG contract.
-// Degrades gracefully — empty state if the RPC read fails.
+// Recent-rituals feed: real RitualPerformed events from the flagship.
+// Degrades gracefully — honest "couldn't reach Base" state if the RPC
+// read fails, never a fake empty wall.
 export default function RitualFeed({ onCount }) {
   const [rituals, setRituals] = useState(null); // null = loading
   const [failed, setFailed] = useState(false);

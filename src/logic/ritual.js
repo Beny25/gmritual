@@ -42,25 +42,32 @@ import { createPublicClient, http, parseAbiItem } from "viem";
 import { base } from "viem/chains";
 import { CONTRACT } from "./contract";
 
+// Feed RPC: mainnet.base.org rate-limits eth_getLogs (HTTP 429) so the
+// feed loaded forever, then showed a wrong "No rituals yet". PublicNode
+// answers the same range instantly (verified 7 Dec 2026 — returned all 4
+// flagship rituals). Writes still go through wagmi/mainnet.base.org.
 const feedClient = createPublicClient({
   chain: base,
-  transport: http("https://mainnet.base.org"),
+  transport: http("https://base.publicnode.com"),
 });
 
 const RITUAL_PERFORMED = parseAbiItem(
   "event RitualPerformed(address indexed user, string message, uint256 timestamp)"
 );
 
-// Read the most recent RitualPerformed events from the OG contract.
-// Scans backwards in chunks so a public RPC never gets one giant range.
-// Any RPC failure returns [] — the feed degrades to an empty state,
-// it never breaks the page.
+// Read the most recent RitualPerformed events from the flagship contract.
+// Scans backwards in small chunks so a public RPC never gets one giant
+// range (100k-block ranges get HTTP 429 on mainnet.base.org). If EVERY
+// chunk fails, throws — the feed then shows "Couldn't reach Base" instead
+// of the misleading "No rituals yet". Any RPC failure returns [] only
+// when at least one chunk answered.
 export async function fetchRecentRituals(limit = 20) {
   const found = [];
+  let okChunks = 0;
   try {
     const latest = await feedClient.getBlockNumber();
-    const CHUNK = 100000n; // ~2.3 days of Base blocks per chunk
-    const MAX_BACK = 2000000n; // ~46 days back — covers the OG contract's life
+    const CHUNK = 10000n; // ~14 min of Base blocks per chunk
+    const MAX_BACK = 200000n; // ~4.6 days back — flagship is days old
     let to = latest;
     let from = latest > CHUNK ? latest - CHUNK : 0n;
     let scanned = 0n;
@@ -74,6 +81,7 @@ export async function fetchRecentRituals(limit = 20) {
           fromBlock: from,
           toBlock: to,
         });
+        okChunks++;
       } catch {
         logs = []; // chunk failed — skip it, keep scanning older blocks
       }
@@ -94,6 +102,13 @@ export async function fetchRecentRituals(limit = 20) {
     }
   } catch {
     return [];
+  }
+  // No ritual found AND no chunk ever answered: the RPC is down, not the
+  // wall empty. Throw so the feed shows "Couldn't reach Base" instead of
+  // the misleading "No rituals yet". (Must stay outside the try above —
+  // throwing inside it would be swallowed by its own catch.)
+  if (found.length === 0 && okChunks === 0) {
+    throw new Error("ritual feed RPC unavailable");
   }
   return found.slice(0, limit);
 }
