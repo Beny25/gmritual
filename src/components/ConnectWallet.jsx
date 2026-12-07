@@ -76,28 +76,32 @@ export default function ConnectWallet() {
 
       {showPopup && (
         <div
-          style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            background: "#fff",
-            padding: 20,
-            borderRadius: 12,
-            boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
-            zIndex: 999,
-            textAlign: "center"
-          }}
+          className="wallet-modal-overlay"
+          onClick={() => setShowPopup(false)}
         >
-          <h3>Choose Wallet</h3>
-          <button onClick={connectInjected} style={{ margin: 5 }}>
-            Injected Wallet
-          </button>
-          <button onClick={connectWalletConnect} style={{ margin: 5 }}>
-            WalletConnect
-          </button>
-          <div style={{ marginTop: 10 }}>
-            <button onClick={() => setShowPopup(false)}>Cancel</button>
+          <div
+            className="wallet-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Choose Wallet"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="wallet-modal-title">Choose Wallet</h3>
+            <p className="wallet-modal-sub">Connect to Base to perform your ritual</p>
+            <button className="wallet-option" onClick={connectInjected}>
+              <span className="wallet-option-name">Browser Wallet</span>
+              <span className="wallet-option-desc">MetaMask, OKX, Bitget, Trust</span>
+            </button>
+            <button className="wallet-option" onClick={connectWalletConnect}>
+              <span className="wallet-option-name">WalletConnect</span>
+              <span className="wallet-option-desc">Scan QR with your mobile wallet</span>
+            </button>
+            <button
+              className="wallet-modal-cancel"
+              onClick={() => setShowPopup(false)}
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}

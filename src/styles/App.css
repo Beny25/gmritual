@@ -230,6 +230,86 @@ input:focus-visible {
   transform: scale(0.98);
 }
 
+/* --- wallet chooser modal (Midnight Tavern, matches the rest of the UI) --- */
+.wallet-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 10, 0.72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 999;
+}
+.wallet-modal {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  padding: 24px 20px 16px;
+  text-align: center;
+}
+.wallet-modal-title {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--gold);
+  margin: 0 0 6px;
+}
+.wallet-modal-sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 18px;
+}
+.wallet-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  color: var(--text);
+  font-family: var(--sans);
+}
+.wallet-option:hover,
+.wallet-option:focus-visible {
+  border-color: var(--gold);
+  background: rgba(232, 184, 75, 0.08);
+  outline: none;
+}
+.wallet-option:active {
+  transform: scale(0.99);
+}
+.wallet-option-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+.wallet-option-desc {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.wallet-modal-cancel {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.wallet-modal-cancel:hover {
+  color: var(--text);
+}
+
 .addrBar {
   margin-bottom: 12px;
 }

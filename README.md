@@ -49,7 +49,21 @@ fee-0 (free) rituals.
 Gas (forge report): `performRitual` max ~48k, `createRitual` ~234k,
 implementation deploy ~1.21M.
 
-### Deploy (stage 3 — do not run yet)
+### Deploy (stage 3 — LIVE on Base mainnet since 7 Dec 2026 🎉)
+
+Sepolia dry run went green first (same addresses — same deployer + nonce
+sequence), then mainnet: factory + implementation + flagship clone #1,
+live ritual test paid the 0.00000033 ETH fee in full to the main-wallet
+collector, and flagship ownership + collector now sit with the main wallet
+`0x4ae70118dd2cb814404daaa064dab470b7f76542`.
+
+| Contract | Base mainnet |
+|---|---|
+| Flagship ritual #1 ("GM Ritual - Bandit Squad") | `0x9749FBE76a175957Ae9101299d72bFAE4656aaE9` |
+| `GMRitualFactory` | `0xe9F11287E72584fEb9Ff6fFD399c4Cb7472d606D` |
+| `GMRitual` implementation | `0xAe8a8D12f0304e48aDBf703678D2D36467eC14b3` |
+
+To redeploy (e.g. a fresh chain), the script is still:
 
 ```bash
 # 1. Base Sepolia dry run
@@ -91,3 +105,6 @@ Design: **"Midnight Tavern — Bandit Gold"** — charcoal `#0B0E13`, gold
 - X: https://x.com/alidepok1
 - GitHub: https://github.com/Beny25
 - OG contract: https://basescan.org/address/0x725Ccb4ddCB715f468b301395Dfd1b1efDb5308A
+- Flagship ritual (live): https://basescan.org/address/0x9749FBE76a175957Ae9101299d72bFAE4656aaE9
+- Factory (live): https://basescan.org/address/0xe9F11287E72584fEb9Ff6fFD399c4Cb7472d606D
+- Implementation (live): https://basescan.org/address/0xAe8a8D12f0304e48aDBf703678D2D36467eC14b3
