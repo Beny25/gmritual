@@ -1,18 +1,26 @@
 import { useAccount, useReadContract, useWriteContract, useSwitchChain, useBalance } from "wagmi";
-import { CONTRACT, ABI } from "../logic/contract";
-import { isCooldown, mark, autoReset } from "../logic/ritual";
+import { CONTRACT, ABI, DEFAULT_FEE_WEI } from "../logic/contract";
+import { isCooldown, mark, autoReset, shortAddress } from "../logic/ritual";
 import CooldownTimer from "./CooldownTimer";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { formatEther } from "viem";
 
-export default function RitualButtons() {
+// Gas re-checked in stage 2 (forge gas report, 7 Dec 2026):
+// performRitual costs max ~48k gas even to an expensive (>2300-gas)
+// collector, so the manual 120000n keeps a 2.5x headroom and still
+// skips the Base simulation that used to fail with "Unknown Signature".
+const RITUAL_GAS = 120000n;
+
+export default function RitualButtons({ onRitualDone }) {
   const { address, isConnected, chainId } = useAccount();
   const { switchChainAsync } = useSwitchChain();
   const { writeContractAsync, isPending } = useWriteContract();
+  const [result, setResult] = useState(null); // { type, msg, hash }
+  const [error, setError] = useState("");
 
   const { data: balance } = useBalance({
     address,
-    chainId: 8453
+    chainId: 8453,
   });
 
   const { data: fee } = useReadContract({
@@ -22,90 +30,131 @@ export default function RitualButtons() {
     chainId: 8453,
   });
 
-  const ritualFee = fee?? 330000000000n; // 0.00000033 ETH
+  // Collector is read live from the contract — never hardcoded.
+  // (The old label called it an "EOA utama"; it is now an EIP-7702
+  // delegated account, which is exactly why the payout fix exists.)
+  const { data: collector } = useReadContract({
+    address: CONTRACT,
+    abi: ABI,
+    functionName: "collector",
+    chainId: 8453,
+  });
+
+  const ritualFee = fee ?? DEFAULT_FEE_WEI;
 
   useEffect(() => {
     if (address) autoReset(address);
   }, [address]);
 
-  if (!isConnected ||!address) return null;
+  if (!isConnected || !address) return null;
 
   async function sendRitual(type, msg) {
     if (isCooldown(type, address)) return;
+    setError("");
+    setResult(null);
 
     try {
-      if (chainId!== 8453) {
+      if (chainId !== 8453) {
         await switchChainAsync({ chainId: 8453 });
       }
 
       // INI KUNCINYA BIAR GAK UNKNOWN SIGNATURE TYPE:
       // Kita kasih gas manual + skip simulasi yang bikin fail
-      await writeContractAsync({
+      const hash = await writeContractAsync({
         address: CONTRACT,
         abi: ABI,
         functionName: "performRitual",
         args: [msg],
         value: ritualFee,
         chainId: 8453,
-        gas: 120000n, // Gas manual biar Base gak simulasi Unknown Signature
+        gas: RITUAL_GAS,
       });
 
       mark(type, address);
-      console.log(`${type} success: ${msg}`);
-
+      setResult({ type, msg, hash });
+      if (onRitualDone) onRitualDone();
     } catch (err) {
       // Kalau saldo kurang, wallet sendiri yang akan popup "Insufficient funds"
       // Kita gak alert manual, biar natural kayak miniapp biasa
       const message = err?.shortMessage || err?.message || "";
       console.log("Ritual failed:", message);
-
-      // Cuma log, gak block — biar wallet yang handle insufficient nya
       if (message.toLowerCase().includes("insufficient")) {
-        console.log("Saldo kurang bro");
+        setError("Saldo kurang buat gas — top up dikit");
+      } else if (!message.toLowerCase().includes("rejected") && !message.toLowerCase().includes("denied")) {
+        setError("Ritual gagal — coba lagi");
       }
     }
   }
 
-  const feeEth = fee? formatEther(fee) : "0.00000033";
-  const balEth = balance? formatEther(balance.value).slice(0, 9) : "-";
+  const feeEth = fee ? formatEther(fee) : "0.00000033";
+  const balEth = balance ? formatEther(balance.value).slice(0, 9) : "-";
+
+  const shareText = result
+    ? encodeURIComponent(`I just did my ${result.type} ritual on GM Ritual — blessed by onchain gods ✨ https://gmritual.vercel.app`)
+    : "";
+
+  const buttons = [
+    { type: "GM", msg: "GM ⚡", label: "GM Ritual 🌞", cls: "gm" },
+    { type: "GN", msg: "GN 🌙", label: "GN Ritual 🌙", cls: "gn" },
+    { type: "SLEEP", msg: "GoSleep 😴", label: "GoSleep 😴", cls: "sleep" },
+  ];
 
   return (
     <div className="ritual-wrapper" style={{ marginTop: 12 }}>
-      <button
-        onClick={() => sendRitual("GM", "GM ⚡")}
-        disabled={isCooldown("GM", address) || isPending}
-        className="btn gm"
-      >
-        {isPending? "..." : "GM Ritual 🌞"}
-      </button>
-      <CooldownTimer type="GM" address={address} />
+      {buttons.map(({ type, msg, label, cls }) => (
+        <div key={type}>
+          <button
+            onClick={() => sendRitual(type, msg)}
+            disabled={isCooldown(type, address) || isPending}
+            className={`btn ${cls}`}
+          >
+            {isPending ? "..." : label}
+          </button>
+          <CooldownTimer type={type} address={address} />
+        </div>
+      ))}
 
-      <button
-        onClick={() => sendRitual("GN", "GN 🌙")}
-        disabled={isCooldown("GN", address) || isPending}
-        className="btn gn"
-      >
-        {isPending? "..." : "GN Ritual 🌙"}
-      </button>
-      <CooldownTimer type="GN" address={address} />
+      {result && (
+        <div className="result-card">
+          <div className="result-title">✨ Ritual blessed — {result.type}</div>
+          <div className="result-msg">“{result.msg}”</div>
+          <div className="result-row">
+            Tx:&nbsp;
+            <a href={`https://basescan.org/tx/${result.hash}`} target="_blank" rel="noreferrer">
+              {result.hash.slice(0, 10)}…{result.hash.slice(-6)}
+            </a>
+          </div>
+          <div className="share-row">
+            <a
+              className="share-btn"
+              href={`https://x.com/intent/tweet?text=${shareText}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Share on X
+            </a>
+            <a
+              className="share-btn"
+              href={`https://warpcast.com/~/compose?text=${shareText}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Share on Farcaster
+            </a>
+          </div>
+        </div>
+      )}
 
-      <button
-        onClick={() => sendRitual("SLEEP", "GoSleep 😴")}
-        disabled={isCooldown("SLEEP", address) || isPending}
-        className="btn sleep"
-      >
-        {isPending? "..." : "GoSleep 😴"}
-      </button>
-      <CooldownTimer type="SLEEP" address={address} />
+      {error && <div className="error-line">⚠️ {error}</div>}
 
-      <div style={{ opacity: 0.6, marginTop: 14, fontSize: "11px", textAlign: "center", lineHeight: "1.4" }}>
+      <div className="ritual-meta">
         Fee: {feeEth} ETH + gas • Saldo: {balEth} ETH
         <br />
-        Collector: 0x4ae7...6542 (EOA utama)
+        Collector: {collector ? shortAddress(collector) : "…"}
         {balance && balance.value < ritualFee + 500000000000000n && (
           <>
             <br />
-            <span style={{ color: "#ff5555" }}>⚠️ Saldo kurang buat gas — top up dikit</span>
+            <span style={{ color: "#ff6b6b" }}>⚠️ Saldo kurang buat gas — top up dikit</span>
           </>
         )}
       </div>

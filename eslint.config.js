@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // dist = vite build output; lib = vendored OpenZeppelin sources
+  // (incl. their JS tests); contracts/out|cache = forge build output.
+  globalIgnores(['dist', 'lib', 'contracts/out', 'contracts/cache']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

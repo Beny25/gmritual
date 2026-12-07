@@ -2,13 +2,50 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/ritual.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>gmritual</title>
+    <meta name="theme-color" content="#0B0E13" />
+    <title>GM Ritual — Bandit Squad</title>
+    <meta
+      name="description"
+      content="GM Ritual by Bandit Squad — a daily GM / GN / GoSleep ritual on Base for 0.00000033 ETH. Cheaper than your morning coffee, blessed by onchain gods. Create your own ritual, too."
+    />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GM Ritual — Bandit Squad" />
+    <meta property="og:title" content="GM Ritual — Bandit Squad" />
+    <meta
+      property="og:description"
+      content="A daily GM / GN / GoSleep ritual on Base for 0.00000033 ETH. Cheaper than your morning coffee, blessed by onchain gods."
+    />
+    <meta property="og:url" content="https://gmritual.vercel.app/" />
+    <meta property="og:image" content="https://gmritual.vercel.app/gmbandit.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GM Ritual — Bandit Squad" />
+    <meta
+      name="twitter:description"
+      content="A daily GM / GN / GoSleep ritual on Base for 0.00000033 ETH. Cheaper than your morning coffee, blessed by onchain gods."
+    />
+    <meta name="twitter:image" content="https://gmritual.vercel.app/gmbandit.jpg" />
+
+    <!-- Farcaster frame -->
+    <meta property="fc:frame" content="vNext" />
+    <meta property="fc:frame:image" content="https://gmritual.vercel.app/gmbandit.jpg" />
+    <meta property="fc:frame:button:1" content="Do the ritual" />
+    <meta property="fc:frame:button:1:action" content="link" />
+    <meta property="fc:frame:button:1:target" content="https://gmritual.vercel.app/" />
+
+    <!-- Fraunces (display serif) + Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
-

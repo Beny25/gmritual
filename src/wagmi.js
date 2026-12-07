@@ -17,7 +17,7 @@ export const config = createConfig({
         name: "GMRitual",
         description: "GM Ritual App",
         url: "https://gmritual.vercel.app",
-        icons: ["https://gmritual.vercel.app/icon.png"],
+        icons: ["https://gmritual.vercel.app/ritual.svg"],
       },
       showQrModal: true,
       qrModalOptions: {
